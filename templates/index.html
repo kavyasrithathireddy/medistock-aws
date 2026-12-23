@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f8">
+  <title>MediStock · Inventory control</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="/" aria-label="MediStock home">
+        <span class="brand-mark"><span></span><span></span><span></span><span></span></span>
+        <span>Medi<span>Stock</span></span>
+      </a>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="primary-nav" aria-label="Primary navigation">
+        <button class="nav-link active" data-view="dashboard"><span class="nav-icon">▦</span> Overview</button>
+        <button class="nav-link" data-view="inventory"><span class="nav-icon">▤</span> Inventory <span class="nav-count" id="nav-item-count">—</span></button>
+        <button class="nav-link" data-view="activity"><span class="nav-icon">↗</span> Stock activity</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="mode-card">
+          <span class="mode-dot"></span>
+          <div><strong id="mode-label">Demo mode</strong><small id="mode-description">Local, persistent storage</small></div>
+        </div>
+        <div class="profile">
+          <div class="avatar">MC</div>
+          <div class="profile-copy"><strong>Medical Centre</strong><small>Inventory team</small></div>
+          <span class="profile-more">···</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobile-menu" aria-label="Toggle navigation">☰</button>
+        <div class="breadcrumbs"><span>Workspace</span><span class="crumb-separator">/</span><strong id="breadcrumb-current">Overview</strong></div>
+        <div class="topbar-actions">
+          <label class="search-box"><span aria-hidden="true">⌕</span><input id="global-search" type="search" placeholder="Search supplies..." aria-label="Search inventory"></label>
+          <button class="icon-button notification-trigger" id="notification-trigger" aria-label="Show notifications">♧<i id="notification-dot"></i></button>
+          <span class="avatar top-avatar" aria-hidden="true">MC</span>
+        </div>
+      </header>
+
+      <div class="page-content">
+        <section class="view-panel active" id="view-dashboard">
+          <div class="page-heading">
+            <div><div class="eyebrow"><span class="live-dot"></span> INVENTORY OVERVIEW</div><h1>Good morning, team <span class="wave">✳</span></h1><p>Here’s the latest on your medical supplies and stock health.</p></div>
+            <button class="button button-primary" id="add-item-top"><span>＋</span> Add new item</button>
+          </div>
+          <div class="metrics-grid">
+            <article class="metric-card"><div class="metric-top"><span class="metric-icon teal-icon">▤</span><span class="metric-caption">ALL ITEMS</span></div><div class="metric-value" id="metric-products">—</div><div class="metric-note">Tracked inventory products</div></article>
+            <article class="metric-card"><div class="metric-top"><span class="metric-icon blue-icon">◫</span><span class="metric-caption">TOTAL UNITS</span></div><div class="metric-value" id="metric-units">—</div><div class="metric-note">Across all stock locations</div></article>
+            <article class="metric-card"><div class="metric-top"><span class="metric-icon amber-icon">⌁</span><span class="metric-caption">LOW STOCK</span></div><div class="metric-value" id="metric-low">—</div><div class="metric-note"><span class="note-alert">Needs attention</span> · at or below reorder level</div></article>
+            <article class="metric-card"><div class="metric-top"><span class="metric-icon rose-icon">◷</span><span class="metric-caption">EXPIRING SOON</span></div><div class="metric-value" id="metric-expiring">—</div><div class="metric-note">Within the next 45 days</div></article>
+          </div>
+
+          <div class="dashboard-grid">
+            <section class="surface-panel inventory-panel">
+              <div class="panel-heading"><div><h2>Inventory at a glance</h2><p>Monitor quantities and expiry dates</p></div><button class="text-button" data-open-view="inventory">View all <span>→</span></button></div>
+              <div class="table-wrap"><table><thead><tr><th>ITEM</th><th>STOCK LEVEL</th><th>EXPIRY DATE</th><th>STATUS</th><th></th></tr></thead><tbody id="dashboard-inventory"></tbody></table></div>
+              <div class="empty-state hidden" id="dashboard-empty">Your inventory will appear here once you add items.</div>
+            </section>
+            <section class="surface-panel alerts-panel">
+              <div class="panel-heading"><div><h2>Needs attention <span class="attention-count" id="attention-count">0</span></h2><p>Items to review today</p></div><span class="sparkle">✳</span></div>
+              <div class="alert-list" id="attention-list"></div>
+              <div class="empty-state compact hidden" id="attention-empty">All clear — no urgent stock alerts.</div>
+            </section>
+          </div>
+          <section class="surface-panel recent-panel">
+            <div class="panel-heading"><div><h2>Recent stock activity</h2><p>Latest inventory adjustments</p></div><button class="text-button" data-open-view="activity">Activity log <span>→</span></button></div>
+            <div class="table-wrap"><table><thead><tr><th>ITEM</th><th>ACTIVITY</th><th>CHANGE</th><th>UPDATED</th></tr></thead><tbody id="dashboard-movements"></tbody></table></div>
+            <div class="empty-state compact hidden" id="dashboard-movements-empty">Stock adjustments will show up here.</div>
+          </section>
+        </section>
+
+        <section class="view-panel" id="view-inventory">
+          <div class="page-heading"><div><div class="eyebrow">STOCK CONTROL</div><h1>Inventory</h1><p>Manage medical supplies, batches and reorder levels.</p></div><button class="button button-primary" id="add-item-inventory"><span>＋</span> Add new item</button></div>
+          <section class="surface-panel inventory-page-panel">
+            <div class="inventory-toolbar"><div class="filter-tabs"><button class="filter-tab selected" data-status="">All items <span id="filter-all-count">0</span></button><button class="filter-tab" data-status="low">Low stock</button><button class="filter-tab" data-status="expiring">Expiring soon</button><button class="filter-tab" data-status="expired">Expired</button></div><label class="select-wrap"><span>Category</span><select id="category-filter"><option value="">All categories</option></select></label></div>
+            <div class="table-wrap"><table><thead><tr><th>ITEM / BATCH</th><th>CATEGORY</th><th>ON HAND</th><th>REORDER AT</th><th>EXPIRY</th><th>LOCATION</th><th>STATUS</th><th></th></tr></thead><tbody id="inventory-table"></tbody></table></div>
+            <div class="empty-state hidden" id="inventory-empty">No items match these filters. Try another search or add a new item.</div>
+          </section>
+        </section>
+
+        <section class="view-panel" id="view-activity">
+          <div class="page-heading"><div><div class="eyebrow">AUDIT TRAIL</div><h1>Stock activity</h1><p>A running record of additions and usage across your inventory.</p></div><button class="button button-secondary" id="refresh-activity">↻ <span>Refresh</span></button></div>
+          <section class="surface-panel activity-panel">
+            <div class="panel-heading"><div><h2>Movement history</h2><p>Every stock adjustment is recorded with a reason.</p></div></div>
+            <div class="table-wrap"><table><thead><tr><th>ITEM</th><th>TYPE</th><th>QUANTITY CHANGE</th><th>REASON</th><th>RESULTING STOCK</th><th>DATE &amp; TIME</th></tr></thead><tbody id="activity-table"></tbody></table></div>
+            <div class="empty-state hidden" id="activity-empty">No stock movements recorded yet. Adjust an item's stock to create an activity record.</div>
+          </section>
+          <section class="surface-panel notification-panel" id="notification-panel"><div class="panel-heading"><div><h2>Notification log</h2><p>Low-stock alerts simulated locally or published through Amazon SNS.</p></div></div><div id="notification-list" class="notification-list"></div></section>
+        </section>
+        <div class="toast-region" id="toast-region" aria-live="polite"></div>
+      </div>
+    </main>
+  </div>
+
+  <dialog class="modal" id="item-modal">
+    <form id="item-form" novalidate>
+      <div class="modal-heading"><div><div class="eyebrow">INVENTORY DETAILS</div><h2 id="item-modal-title">Add inventory item</h2></div><button type="button" class="modal-close" data-close-modal aria-label="Close">×</button></div>
+      <div class="form-grid">
+        <label class="form-field full-field">Item name<input name="name" maxlength="120" required placeholder="e.g. Amoxicillin 500 mg"></label>
+        <label class="form-field">Category<input name="category" maxlength="120" required placeholder="e.g. Pharmacy"></label>
+        <label class="form-field">Batch number<input name="batch_number" maxlength="120" required placeholder="e.g. AMX-26-041"></label>
+        <label class="form-field">Supplier<input name="supplier" maxlength="120" required placeholder="Supplier name"></label>
+        <label class="form-field">Storage location<input name="location" maxlength="120" required placeholder="e.g. Cabinet A · Shelf 2"></label>
+        <label class="form-field">Quantity<input name="quantity" type="number" min="0" step="1" required></label>
+        <label class="form-field">Reorder level<input name="reorder_level" type="number" min="0" step="1" required></label>
+        <label class="form-field">Unit<input name="unit" maxlength="120" required placeholder="boxes, bottles, packs..."></label>
+        <label class="form-field">Expiry date<input name="expiry_date" type="date" required></label>
+      </div>
+      <p class="form-error hidden" id="item-form-error"></p>
+      <div class="modal-actions"><button type="button" class="button button-secondary" data-close-modal>Cancel</button><button type="submit" class="button button-primary" id="item-submit">Save item</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="modal modal-small" id="adjust-modal">
+    <form id="adjust-form" novalidate>
+      <div class="modal-heading"><div><div class="eyebrow">STOCK MOVEMENT</div><h2>Adjust stock</h2></div><button type="button" class="modal-close" data-close-modal aria-label="Close">×</button></div>
+      <p class="adjust-item-name" id="adjust-item-name"></p>
+      <label class="form-field">Adjustment type<select name="direction" required><option value="add">Add stock received</option><option value="remove">Remove stock used or damaged</option></select></label>
+      <label class="form-field">Quantity<input name="amount" type="number" min="1" step="1" required placeholder="Enter a whole number"></label>
+      <label class="form-field">Reason<input name="reason" maxlength="120" required placeholder="e.g. Weekly delivery"></label>
+      <p class="form-error hidden" id="adjust-form-error"></p>
+      <div class="modal-actions"><button type="button" class="button button-secondary" data-close-modal>Cancel</button><button type="submit" class="button button-primary" id="adjust-submit">Save adjustment</button></div>
+    </form>
+  </dialog>
+  <script src="{{ url_for('static', filename='js/script.js') }}" defer></script>
+</body>
+</html>
